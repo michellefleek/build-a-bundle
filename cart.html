@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Build a Bundle – Cart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+    :root {
+      --brand: #6071d7;
+      --bg-neutral: #f9fafb;
+      --border: #d0d5dd;
+      --text-default: #101828;
+      --text-muted: #667085;
+      --text-disabled: #98a2b3;
+      --radius-full: 999px;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 0;
+    }
+
+    .phone {
+      width: 393px;
+      height: 852px;
+      background: var(--bg-neutral);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 44px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    }
+
+    /* ── STATUS BAR ─────────────────────────────── */
+    .status-bar {
+      height: 44px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px 0;
+      flex-shrink: 0;
+    }
+    .status-bar .time {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-default);
+    }
+    .status-bar .icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    .cart-header {
+      height: 52px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .cart-header-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-default);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-back {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 1px solid #d0d5dd;
+      background: white;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-back {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 4px;
+    }
+    .btn-more {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 4px;
+    }
+
+    /* ── SCROLLABLE CONTENT ─────────────────────── */
+    .cart-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 130px; /* space for checkout bar + tab bar */
+    }
+    .cart-scroll::-webkit-scrollbar { display: none; }
+
+    /* ── SUPPLIER CARD ──────────────────────────── */
+    .supplier-card {
+      background: white;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Supplier header row */
+    .supplier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 12px;
+    }
+    .supplier-left {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+    .supplier-checkbox {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .supplier-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      cursor: pointer;
+    }
+    .supplier-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-default);
+      white-space: nowrap;
+    }
+    .supplier-total {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-default);
+      white-space: nowrap;
+    }
+
+    /* Thumbnail strip */
+    .thumbnail-strip {
+      display: flex;
+      gap: 2px;
+      padding: 0 12px;
+      overflow-x: auto;
+    }
+    .thumbnail-strip::-webkit-scrollbar { display: none; }
+    .thumb {
+      width: 60px;
+      height: 75px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .thumb:first-child { border-radius: 4px 0 0 4px; }
+    .thumb:last-child { border-radius: 0 4px 4px 0; }
+    .thumb:only-child { border-radius: 4px; }
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* See all row */
+    .see-all {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .see-all span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-default);
+      white-space: nowrap;
+    }
+
+    /* Divider */
+    .card-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 12px;
+    }
+
+    /* Progress row */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+    }
+    .progress-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .progress-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-default);
+      white-space: nowrap;
+    }
+    .progress-label.met {
+      color: #079455;
+    }
+    .progress-track {
+      height: 8px;
+      background: #eaecf0;
+      border-radius: var(--radius-full);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      background: var(--brand);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+    .btn-shop-more {
+      border: 1px solid var(--text-default);
+      border-radius: 4px;
+      height: 32px;
+      padding: 0 16px;
+      background: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-default);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── EMPTY STATE ─────────────────────────────── */
+    .cart-empty {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 219px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+    }
+    .empty-icon-circle {
+      width: 69px;
+      height: 69px;
+      border-radius: 999px;
+      border: 1.232px solid #d0d5dd;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cart-empty p {
+      font-size: 14px;
+      font-weight: 500;
+      color: #101828;
+      line-height: 1.4;
+    }
+    .btn-start-shopping {
+      background: #000000;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      height: 44px;
+      padding: 0 24px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* ── CHECKOUT BAR ────────────────────────────── */
+    .checkout-bar {
+      position: absolute;
+      bottom: 70px; /* above tab bar */
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px 8px 0;
+    }
+    .checkout-all {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .checkout-checkbox {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .checkout-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-disabled);
+    }
+    .checkout-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .checkout-total {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .checkout-amount {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .checkout-shipping {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .btn-checkout {
+      height: 44px;
+      padding: 0 24px;
+      border: none;
+      border-radius: 4px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-checkout.disabled {
+      background: #d0d5dd;
+      color: #98a2b3;
+    }
+    .btn-checkout.enabled {
+      background: var(--brand);
+      color: white;
+    }
+
+    /* ── TAB BAR ─────────────────────────────────── */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid #eaecf0;
+      height: 50px;
+      display: flex;
+      align-items: stretch;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      padding-top: 4px;
+    }
+    .tab-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 3px;
+      background: #f8c642;
+      border-radius: 0 0 2px 2px;
+    }
+    .tab-icon {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-label {
+      font-size: 8px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .tab-badge {
+      position: absolute;
+      top: 4px;
+      right: calc(50% - 18px);
+      background: black;
+      color: white;
+      font-size: 7px;
+      font-weight: 600;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-indicator {
+      position: absolute;
+      bottom: -20px;
+      left: 0;
+      right: 0;
+      height: 20px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-indicator-bar {
+      width: 120px;
+      height: 4px;
+      background: black;
+      border-radius: 100px;
+    }
+
+    /* ── CHECKBOX SVG ────────────────────────────── */
+    .checkbox-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    /* ── SUB-VIEW PANEL ──────────────────────────── */
+    .subview {
+      position: absolute;
+      inset: 0;
+      background: #f2f4f7;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      z-index: 10;
+      border-radius: 44px;
+      overflow: hidden;
+    }
+    .subview.open { transform: translateX(0); }
+
+    .subview-header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .subview-header-row {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      position: relative;
+    }
+    .subview-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-default);
+    }
+    .subview-supplier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 0;
+    }
+    .subview-supplier-left {
+      display: flex;
+      align-items: center;
+    }
+    .subview-checkbox {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .subview-supplier-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      width: 194px;
+    }
+    .subview-supplier-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-default);
+      line-height: 1.5;
+    }
+    .subview-view-shop {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: underline;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .subview-supplier-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .subview-supplier-total {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-default);
+      line-height: 1.4;
+      text-align: right;
+    }
+    .subview-shipping {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-default);
+      line-height: 1.5;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .subview-progress-wrap {
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .subview-progress-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-default);
+      white-space: nowrap;
+    }
+
+    /* ── LINE ITEMS ──────────────────────────────── */
+    .subview-items {
+      background: white;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+    }
+    .line-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .line-item + .line-item {
+      border-top: 1px solid var(--border);
+    }
+    .line-item-left {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .line-thumb {
+      width: 60px;
+      height: 73px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .line-item-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      align-self: stretch;
+      justify-content: flex-end;
+    }
+    .line-item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .line-item-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .line-item-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-default);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.5;
+    }
+    .line-item-unit {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .line-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .line-item-price-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .line-price { font-size: 14px; font-weight: 500; color: var(--text-default); }
+    .line-price.sale { color: #12b76a; }
+    .line-price-original {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    /* ── KEEP SHOPPING ───────────────────────────── */
+    .subview-keep-shopping {
+      background: white;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .keep-shopping-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .keep-shopping-title { font-size: 14px; font-weight: 700; color: var(--text-default); }
+    .keep-shopping-see-all { font-size: 12px; font-weight: 700; color: var(--text-default); cursor: pointer; }
+    .keep-shopping-grid { display: flex; gap: 9px; overflow-x: auto; }
+    .keep-shopping-grid::-webkit-scrollbar { display: none; }
+    .ks-card { width: 180px; flex-shrink: 0; display: flex; flex-direction: column; cursor: pointer; }
+    .ks-img {
+      width: 100%;
+      aspect-ratio: 171/213;
+      border-radius: 4px;
+      border: 1px solid #d0d5dd;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .ks-img-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ks-wishlist {
+      position: absolute; top: 8px; right: 8px;
+      height: 32px; background: white; border: 1px solid #d0d5dd;
+      border-radius: 999px; display: flex; align-items: center;
+      gap: 2px; padding: 0 8px; cursor: pointer;
+    }
+    .ks-add-btn {
+      position: absolute; bottom: 8px; right: 8px;
+      width: 32px; height: 32px; background: white;
+      border: 1px solid #d0d5dd; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .ks-dots {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .ks-dot { border-radius: 50%; background: rgba(255,255,255,0.5); }
+    .ks-dot.active { background: white; }
+    .ks-details { padding: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+    .ks-price-row { display: flex; align-items: baseline; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
+    .ks-price { font-size: 14px; font-weight: 700; color: var(--text-default); white-space: nowrap; line-height: 1.4; }
+    .ks-price.sale { color: #12b76a; }
+    .ks-price-orig { font-size: 12px; font-weight: 500; color: var(--text-muted); text-decoration: line-through; white-space: nowrap; line-height: 1.5; }
+    .ks-sep, .ks-unit { font-size: 12px; font-weight: 500; color: var(--text-default); white-space: nowrap; line-height: 1.5; }
+    .ks-name {
+      font-size: 12px; font-weight: 500; color: var(--text-default);
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; line-height: 1.5; max-height: 36px;
+    }
+
+    /* ── SUBVIEW SCROLL + CHECKOUT ───────────────── */
+    .subview-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 70px;
+    }
+    .subview-scroll::-webkit-scrollbar { display: none; }
+    .subview-checkout {
+      position: absolute;
+      bottom: 50px;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--border);
+      padding: 8px 16px;
+    }
+    .btn-proceed {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 4px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-proceed.disabled { background: #d0d5dd; color: #98a2b3; }
+    .btn-proceed.enabled { background: var(--brand); color: white; }
+
+    /* ── STATES PANEL ────────────────────────────── */
+    .states-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16,24,40,0.4);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .states-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .states-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-radius: 12px 12px 0 0;
+      padding: 8px 0 0;
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+      z-index: 201;
+    }
+    .states-overlay.open .states-panel {
+      transform: translateY(0);
+    }
+    .states-handle {
+      width: 36px;
+      height: 4px;
+      background: #d0d5dd;
+      border-radius: 2px;
+      margin: 0 auto 12px;
+    }
+    .states-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0 16px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .states-list {
+      padding: 4px 0 8px;
+    }
+    .state-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      cursor: pointer;
+      gap: 8px;
+    }
+    .state-option-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .state-option-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-default);
+    }
+    .state-option-desc {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+    .state-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #d0d5dd;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .state-radio.selected {
+      border-color: #101828;
+      background: #101828;
+    }
+    .state-radio.selected::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: white;
+    }
+    .states-tab-active .tab-label {
+      color: #101828 !important;
+    }
+
+    /* ── SOLD-OUT / ERROR STATES ─────────────────── */
+    .thumb {
+      position: relative; /* needed for sold-out overlay */
+    }
+    .thumb-sold-out-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16,24,40,0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: inherit;
+    }
+    .thumb-sold-out-overlay span {
+      font-size: 7px;
+      font-weight: 700;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .line-item.is-sold-out .line-thumb {
+      opacity: 0.45;
+    }
+    .line-item-sold-out-msg {
+      font-size: 11px;
+      font-weight: 500;
+      color: #d92d20;
+      padding-top: 3px;
+    }
+    .checkout-error-banner {
+      display: none;
+      background: #fff1f0;
+      border: 1px solid #ffa39e;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #cf1322;
+      padding: 7px 12px;
+      text-align: center;
+      margin: 0 16px 8px;
+    }
+    .checkout-error-banner.visible { display: block; }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="status-bar" style="background:white;">
+    <span class="time">9:41</span>
+    <div style="width:87px;height:22px;background:black;border-radius:52px;position:absolute;left:50%;transform:translateX(-50%);top:11px;"></div>
+    <div class="icons">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="1" fill="#101828"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="#101828"/><rect x="9" y="0" width="3" height="12" rx="1" fill="#101828"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#d0d5dd"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2.5C10.2 2.5 12.2 3.4 13.6 4.9L15 3.4C13.2 1.5 10.7 0.4 8 0.4C5.3 0.4 2.8 1.5 1 3.4L2.4 4.9C3.8 3.4 5.8 2.5 8 2.5Z" fill="#101828"/><path d="M8 5.5C9.5 5.5 10.8 6.1 11.8 7.1L13.2 5.6C11.8 4.2 9.9 3.3 8 3.3C6.1 3.3 4.2 4.2 2.8 5.6L4.2 7.1C5.2 6.1 6.5 5.5 8 5.5Z" fill="#101828"/><circle cx="8" cy="10" r="2" fill="#101828"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#101828" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#101828"/><path d="M23 4.5V7.5C23.8 7.2 24.5 6.5 24.5 6C24.5 5.5 23.8 4.8 23 4.5Z" fill="#101828" fill-opacity="0.4"/></svg>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="cart-header">
+    <div class="header-left">
+      <div id="cart-nav-back" class="nav-back" onclick="goBack()" style="display:flex;" aria-label="Go back">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M14.25 9H3.75M3.75 9L7.5 5.25M3.75 9L7.5 12.75" stroke="#101828" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div id="cart-nav-spacer" style="display:none;width:32px;"></div>
+    </div>
+    <span class="cart-header-title">Cart</span>
+    <button class="btn-more" aria-label="More options">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="3" cy="9" r="1.5" fill="#101828"/>
+        <circle cx="9" cy="9" r="1.5" fill="#101828"/>
+        <circle cx="15" cy="9" r="1.5" fill="#101828"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Empty state -->
+  <div id="cart-empty" class="cart-empty">
+    <div class="empty-icon-circle">
+      <div style="position:relative;width:37px;height:37px;overflow:hidden;flex-shrink:0;">
+        <img alt="" style="position:absolute;display:block;width:100%;height:100%;object-fit:contain;" src="https://www.figma.com/api/mcp/asset/7d071069-6dac-4caa-be2e-63e3aa6c4af4"/>
+        <div style="position:absolute;top:8.42%;right:4.17%;bottom:12.5%;left:4.17%;">
+          <img alt="" style="position:absolute;display:block;width:100%;height:100%;" src="https://www.figma.com/api/mcp/asset/1dad9f07-0362-428d-b101-17b2c346e8c2"/>
+        </div>
+      </div>
+    </div>
+    <p>Your cart is empty. When you add products, they'll appear here</p>
+    <button class="btn-start-shopping" onclick="goBack()">Shop now</button>
+  </div>
+
+  <!-- Scrollable content -->
+  <div class="cart-scroll" id="cart-scroll">
+    <div id="supplier-list"></div>
+  </div>
+
+  <!-- Checkout bar -->
+  <div class="checkout-bar" id="checkout-bar">
+    <div class="checkout-all" onclick="toggleAll()">
+      <div class="checkout-checkbox">
+        <svg class="checkbox-icon" id="all-checkbox" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="2" stroke="#d0d5dd" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <span class="checkout-label">All</span>
+    </div>
+    <div class="checkout-right">
+      <div class="checkout-total">
+        <span class="checkout-amount" id="checkout-amount">£0</span>
+        <span class="checkout-shipping">Shipping Incl.</span>
+      </div>
+      <button class="btn-checkout disabled" id="btn-checkout" onclick="onCheckoutClick()">Check out</button>
+    </div>
+    <div class="checkout-error-banner" id="checkout-error-banner">Something went wrong. Please try again.</div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <div class="tab-item" onclick="goBack()">
+      <div class="tab-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="1" y="1" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+          <rect x="10" y="1" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+          <rect x="1" y="10" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+          <rect x="10" y="10" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+        </svg>
+      </div>
+      <span class="tab-label">Feed</span>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="8" cy="8" r="5.5" stroke="#667085" stroke-width="1.3"/>
+          <path d="M12.5 12.5L16 16" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="tab-label">Search</span>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="7" cy="5" r="3" stroke="#667085" stroke-width="1.3"/>
+          <path d="M1 16c0-3.3 2.7-6 6-6" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="13" cy="5" r="2.2" stroke="#667085" stroke-width="1.3"/>
+          <path d="M17 16c0-2.8-1.8-5-4-5.5" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="tab-label">Suppliers</span>
+    </div>
+    <div class="tab-item active">
+      <div class="tab-icon" style="position:relative;">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M1 1h2.5l1.7 8.5h8.6l1.7-6H5" stroke="#667085" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="7" cy="15" r="1.5" fill="#667085"/>
+          <circle cx="14" cy="15" r="1.5" fill="#667085"/>
+        </svg>
+        <div class="tab-badge" id="cart-badge">0</div>
+      </div>
+      <span class="tab-label">Cart</span>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="6" r="3.5" stroke="#667085" stroke-width="1.3"/>
+          <path d="M2 17c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="tab-label">Account</span>
+    </div>
+    <div class="tab-item states-tab-btn" onclick="openStatesPanel()">
+      <div class="tab-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <line x1="1" y1="4.5" x2="17" y2="4.5" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="1" y1="9" x2="17" y2="9" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="1" y1="13.5" x2="17" y2="13.5" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="5" cy="4.5" r="2" fill="white" stroke="#667085" stroke-width="1.3"/>
+          <circle cx="13" cy="9" r="2" fill="white" stroke="#667085" stroke-width="1.3"/>
+          <circle cx="7" cy="13.5" r="2" fill="white" stroke="#667085" stroke-width="1.3"/>
+        </svg>
+      </div>
+      <span class="tab-label">States</span>
+    </div>
+  </div>
+
+  <div class="home-indicator">
+    <div class="home-indicator-bar"></div>
+  </div>
+
+  <!-- ── SUB-VIEW PANEL ──────────────────────────────────────────── -->
+  <div id="cart-subview" class="subview">
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div style="width:87px;height:22px;background:black;border-radius:52px;position:absolute;left:50%;transform:translateX(-50%);top:11px;"></div>
+      <div class="icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="0.5" fill="#101828"/><rect x="4.5" y="2" width="3" height="10" rx="0.5" fill="#101828"/><rect x="9" y="0.5" width="3" height="11.5" rx="0.5" fill="#101828"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" fill="#d0d5dd"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2.5C10.2 2.5 12.2 3.4 13.6 4.9L15 3.4C13.2 1.3 10.7 0 8 0C5.3 0 2.8 1.3 1 3.4L2.4 4.9C3.8 3.4 5.8 2.5 8 2.5Z" fill="#101828"/><path d="M8 5.5C9.6 5.5 11 6.2 12 7.3L13.4 5.8C12 4.4 10.1 3.5 8 3.5C5.9 3.5 4 4.4 2.6 5.8L4 7.3C5 6.2 6.4 5.5 8 5.5Z" fill="#101828"/><circle cx="8" cy="10" r="2" fill="#101828"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#101828" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#101828"/><path d="M23 4.5V7.5C23.8 7.2 24.5 6.7 24.5 6C24.5 5.3 23.8 4.8 23 4.5Z" fill="#101828" fill-opacity="0.4"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="cart-header">
+      <div class="header-left">
+        <div class="nav-back" onclick="closeSubView()" aria-label="Go back">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M14.25 9H3.75M3.75 9L7.5 5.25M3.75 9L7.5 12.75" stroke="#101828" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <span class="cart-header-title">Cart</span>
+      <button class="btn-more" aria-label="More options">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="3" cy="9" r="1.5" fill="#101828"/>
+          <circle cx="9" cy="9" r="1.5" fill="#101828"/>
+          <circle cx="15" cy="9" r="1.5" fill="#101828"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="subview-scroll">
+      <!-- Supplier row -->
+      <div style="background:white; border-bottom: 1px solid var(--border); padding: 12px 0; display: flex; flex-direction: column; gap: 12px;">
+        <div class="subview-supplier-row" id="sv-supplier-row">
+          <!-- populated by JS -->
+        </div>
+        <div class="subview-progress-wrap" id="sv-progress-wrap">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Line items -->
+      <div class="subview-items" id="sv-items">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- Keep shopping -->
+      <div class="subview-keep-shopping">
+        <div class="keep-shopping-header">
+          <span class="keep-shopping-title">Keep shopping</span>
+          <span class="keep-shopping-see-all">See all</span>
+        </div>
+        <div class="keep-shopping-grid" id="sv-keep-grid">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkout -->
+    <div class="subview-checkout" id="sv-checkout">
+      <div class="checkout-error-banner" id="sv-checkout-error-banner">Something went wrong. Please try again.</div>
+      <button class="btn-proceed disabled" id="sv-proceed-btn" onclick="onSvCheckoutClick()">Proceed to check out</button>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <div class="tab-item" onclick="goBack()">
+        <div class="tab-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="1" y="1" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+            <rect x="10" y="1" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+            <rect x="1" y="10" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+            <rect x="10" y="10" width="7" height="7" rx="1" stroke="#667085" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <span class="tab-label">Feed</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="8" cy="8" r="5.5" stroke="#667085" stroke-width="1.3"/>
+            <path d="M12.5 12.5L16 16" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="tab-label">Search</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="7" cy="5" r="3" stroke="#667085" stroke-width="1.3"/>
+            <path d="M1 16c0-3.3 2.7-6 6-6" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="13" cy="5" r="2.2" stroke="#667085" stroke-width="1.3"/>
+            <path d="M17 16c0-2.8-1.8-5-4-5.5" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="tab-label">Suppliers</span>
+      </div>
+      <div class="tab-item active">
+        <div class="tab-icon" style="position:relative;">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M2 2h2.5l1.6 8h8.3l1.6-6H5.5" stroke="#6071d7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="8" cy="15" r="1.2" fill="#6071d7"/>
+            <circle cx="13" cy="15" r="1.2" fill="#6071d7"/>
+          </svg>
+        </div>
+        <span class="tab-label" style="color:#6071d7;">Cart</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="6" r="3.5" stroke="#667085" stroke-width="1.3"/>
+            <path d="M2 17c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="tab-label">Account</span>
+      </div>
+      <div class="tab-item" onclick="openStatesPanel()">
+        <div class="tab-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <line x1="1" y1="4.5" x2="17" y2="4.5" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="1" y1="9" x2="17" y2="9" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="1" y1="13.5" x2="17" y2="13.5" stroke="#667085" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="5" cy="4.5" r="2" fill="white" stroke="#667085" stroke-width="1.3"/>
+            <circle cx="13" cy="9" r="2" fill="white" stroke="#667085" stroke-width="1.3"/>
+            <circle cx="7" cy="13.5" r="2" fill="white" stroke="#667085" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <span class="tab-label">States</span>
+      </div>
+    </div>
+
+    <div class="home-indicator"><div class="home-indicator-bar"></div></div>
+  </div><!-- /.subview -->
+
+  <!-- ── STATES PANEL ──────────────────────────────────────────────── -->
+  <div class="states-overlay" id="states-overlay" onclick="onStatesOverlayClick(event)">
+    <div class="states-panel" id="states-panel">
+      <div class="states-handle"></div>
+      <div class="states-title">Test States</div>
+      <div class="states-list" id="states-list">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const PRODUCTS = [
+    { id: 1,  name: 'Floral Print Midi Dress',   price: 8.50,  unit: '1 pc',  imgColor: '#dce8f7', onSale: true,  salePrice: 6.00  },
+    { id: 2,  name: 'Ribbed Knit Cardigan',       price: 12.00, unit: '1 pc',  imgColor: '#e8e2f7' },
+    { id: 3,  name: 'Wide Leg Linen Trousers',    price: 14.50, unit: '1 pc',  imgColor: '#d8ede4', onSale: true,  salePrice: 10.00 },
+    { id: 4,  name: 'Satin Slip Skirt',           price: 9.00,  unit: '1 pc',  imgColor: '#fdf0dd' },
+    { id: 5,  name: 'Oversized Denim Jacket',     price: 22.00, unit: '1 pc',  imgColor: '#dce8f5', onSale: true,  salePrice: 16.00 },
+    { id: 6,  name: 'Ruffle Sleeve Blouse',       price: 7.50,  unit: '1 pc',  imgColor: '#fde8e8' },
+    { id: 7,  name: 'Tailored Blazer',            price: 28.00, unit: '1 pc',  imgColor: '#eceae6' },
+    { id: 8,  name: 'Smocked Sun Dress',          price: 11.00, unit: '1 pc',  imgColor: '#f5e8d8', onSale: true,  salePrice: 8.00  },
+    { id: 9,  name: 'Cropped Puffer Vest',        price: 18.50, unit: '1 pc',  imgColor: '#d8ecd8' },
+    { id: 10, name: 'Mesh Overlay Midi',          price: 16.00, unit: '1 pc',  imgColor: '#ece0f5' },
+    { id: 11, name: 'Woven Bucket Hat',           price: 5.50,  unit: '1 pc',  imgColor: '#f0e8d0', onSale: true,  salePrice: 3.50  },
+    { id: 12, name: 'Tie-Dye Lounge Set',         price: 19.00, unit: '1 set', imgColor: '#fce0ec' },
+    { id: 13, name: 'Velvet Mini Dress',          price: 24.00, unit: '1 pc',  imgColor: '#e8d8f0', onSale: true,  salePrice: 18.00 },
+    { id: 14, name: 'Striped Linen Shirt',        price: 13.50, unit: '1 pc',  imgColor: '#e4eaf5' },
+    { id: 15, name: 'Pleated Midi Skirt',         price: 17.00, unit: '1 pc',  imgColor: '#f5ede4' },
+    { id: 16, name: 'Ribbed Crop Top',            price: 6.00,  unit: '1 pc',  imgColor: '#fde0ea', onSale: true,  salePrice: 4.00  },
+    { id: 17, name: 'Utility Cargo Trousers',     price: 21.00, unit: '1 pc',  imgColor: '#dce4cc' },
+    { id: 18, name: 'Broderie Blouse',            price: 15.00, unit: '1 pc',  imgColor: '#faf7f0', onSale: true,  salePrice: 11.00 },
+    { id: 19, name: 'Knit Polo Dress',            price: 20.00, unit: '1 pc',  imgColor: '#ecf0e0' },
+    { id: 20, name: 'Seersucker Shorts',          price: 10.00, unit: '1 pc',  imgColor: '#dceef8' },
+    { id: 21, name: 'Wrap Midi Dress',            price: 26.00, unit: '1 pc',  imgColor: '#fce8f4', onSale: true,  salePrice: 19.00 },
+    { id: 22, name: 'Textured Knit Jumper',       price: 23.00, unit: '1 pc',  imgColor: '#f0e8d8' },
+  ];
+
+  const MIN_AMOUNT = 50;
+  const SUPPLIER_NAME = 'Creed Vintage';
+  const SOLD_OUT_IDS = new Set([1, 3]); // prototype: products treated as sold out
+
+  // Load cart from localStorage
+  let cart = {};
+  try {
+    const saved = localStorage.getItem('bab_cart');
+    if (saved) cart = JSON.parse(saved);
+  } catch(e) {}
+
+  let selectedSuppliers = new Set();
+
+  function getCartItems() {
+    return Object.entries(cart)
+      .map(([id, qty]) => ({ product: PRODUCTS.find(p => p.id == id), qty }))
+      .filter(item => item.product);
+  }
+
+  function getItemPrice(p) {
+    return p.onSale ? p.salePrice : p.price;
+  }
+
+  function getCartTotal() {
+    return getCartItems().reduce((sum, { product, qty }) => sum + getItemPrice(product) * qty, 0);
+  }
+
+  function getTotalQty() {
+    return Object.values(cart).reduce((a, b) => a + b, 0);
+  }
+
+  function render() {
+    const items = getCartItems();
+    const total = getCartTotal();
+    const qty = getTotalQty();
+    const list = document.getElementById('supplier-list');
+
+    // Update badge
+    document.getElementById('cart-badge').textContent = qty;
+
+    const emptyEl = document.getElementById('cart-empty');
+    const scrollEl = document.getElementById('cart-scroll');
+    const checkoutEl = document.getElementById('checkout-bar');
+
+    if (items.length === 0) {
+      emptyEl.style.display = 'flex';
+      scrollEl.style.display = 'none';
+      checkoutEl.style.display = 'none';
+      updateCheckoutBar(0, false);
+      return;
+    }
+
+    emptyEl.style.display = 'none';
+    scrollEl.style.display = 'block';
+    checkoutEl.style.display = 'flex';
+
+    // For this prototype all items belong to one supplier
+    const effectiveTotal = protoState === 'min-not-met' ? Math.min(total, MIN_AMOUNT - 10) : total;
+    const pct = Math.min(100, (effectiveTotal / MIN_AMOUNT) * 100);
+    const toGo = Math.max(0, MIN_AMOUNT - effectiveTotal);
+    const met = effectiveTotal >= MIN_AMOUNT;
+    const isSelected = selectedSuppliers.has(SUPPLIER_NAME);
+
+    list.innerHTML = `
+      <div class="supplier-card">
+        <!-- Supplier header -->
+        <div class="supplier-header">
+          <div class="supplier-left">
+            <div class="supplier-checkbox" onclick="toggleSupplier('${SUPPLIER_NAME}')">
+              ${checkboxSVG(isSelected)}
+            </div>
+            <div class="supplier-name-row" onclick="toggleSupplier('${SUPPLIER_NAME}')">
+              <span class="supplier-name">${SUPPLIER_NAME}</span>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="flex-shrink:0;">
+                <path d="M8 5l5 5-5 5" stroke="#667085" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <span class="supplier-total">£${total.toFixed(2)}</span>
+        </div>
+
+        <!-- Thumbnails -->
+        <div class="thumbnail-strip" onclick="openSubView()" style="cursor:pointer;">
+          ${items.slice(0, 6).map(({ product, qty }, i) => {
+            const isFirst = i === 0;
+            const isLast = i === Math.min(items.length, 6) - 1;
+            const radius = isFirst && isLast ? '4px' :
+                           isFirst ? '4px 0 0 4px' :
+                           isLast  ? '0 4px 4px 0' : '0';
+            const thumbSoldOut = protoState === 'sold-out' && SOLD_OUT_IDS.has(product.id);
+            return `<div class="thumb" style="border-radius:${radius};">
+              <div class="thumb-img" style="background:${product.imgColor};">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" opacity="0.4">
+                  <rect x="3" y="3" width="18" height="18" rx="2" stroke="#667085" stroke-width="1.5"/>
+                  <circle cx="8.5" cy="8.5" r="1.5" stroke="#667085" stroke-width="1.5"/>
+                  <path d="M21 15l-5-5L5 21" stroke="#667085" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              ${thumbSoldOut ? `<div class="thumb-sold-out-overlay"><span>Sold out</span></div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+
+        <!-- See all -->
+        <div class="see-all" onclick="openSubView()" style="cursor:pointer;">
+          <span>See all ${items.length} item${items.length !== 1 ? 's' : ''}</span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M8 5l5 5-5 5" stroke="#667085" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- Divider -->
+        <div class="card-divider"></div>
+
+        <!-- Progress row -->
+        <div class="progress-row">
+          <div class="progress-info">
+            <span class="progress-label ${met ? 'met' : ''}">
+              ${met
+                ? `£${MIN_AMOUNT} min met`
+                : `£${MIN_AMOUNT} min &bull; £${toGo.toFixed(2)} to go`}
+            </span>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+          <button class="btn-shop-more" onclick="goBack()">Shop more</button>
+        </div>
+      </div>`;
+
+    updateCheckoutBar(total, met && isSelected);
+  }
+
+  function checkboxSVG(checked) {
+    if (checked) {
+      return `<svg class="checkbox-icon" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="18" height="18" rx="2" fill="#101828"/>
+        <path d="M7 12l3.5 3.5L17 9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+    return `<svg class="checkbox-icon" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="3" width="18" height="18" rx="2" stroke="#d0d5dd" stroke-width="1.5"/>
+    </svg>`;
+  }
+
+  function toggleSupplier(name) {
+    if (selectedSuppliers.has(name)) {
+      selectedSuppliers.delete(name);
+    } else {
+      selectedSuppliers.add(name);
+    }
+    render();
+    updateAllCheckbox();
+  }
+
+  let allChecked = false;
+  function toggleAll() {
+    allChecked = !allChecked;
+    if (allChecked) {
+      selectedSuppliers.add(SUPPLIER_NAME);
+    } else {
+      selectedSuppliers.clear();
+    }
+    document.getElementById('all-checkbox').outerHTML = checkboxSVG(allChecked).replace('class="checkbox-icon"', 'class="checkbox-icon" id="all-checkbox"');
+    render();
+  }
+
+  function updateAllCheckbox() {
+    allChecked = selectedSuppliers.has(SUPPLIER_NAME);
+    const el = document.getElementById('all-checkbox');
+    if (el) {
+      el.outerHTML = checkboxSVG(allChecked).replace('class="checkbox-icon"', 'class="checkbox-icon" id="all-checkbox"');
+    }
+  }
+
+  function updateCheckoutBar(total, canCheckout) {
+    const amt = document.getElementById('checkout-amount');
+    const btn = document.getElementById('btn-checkout');
+    if (amt) amt.textContent = `£${total.toFixed(0)}`;
+    if (btn) {
+      btn.className = `btn-checkout ${canCheckout ? 'enabled' : 'disabled'}`;
+    }
+  }
+
+  // ── SUB-VIEW ──────────────────────────────────────────────────────
+  function openSubView() {
+    renderSubView();
+    document.getElementById('cart-subview').classList.add('open');
+  }
+
+  function closeSubView() {
+    document.getElementById('cart-subview').classList.remove('open');
+  }
+
+  function renderSubView() {
+    const items = getCartItems();
+    const total = getCartTotal();
+    const effectiveTotal = protoState === 'min-not-met' ? Math.min(total, MIN_AMOUNT - 10) : total;
+    const pct = Math.min(100, (effectiveTotal / MIN_AMOUNT) * 100);
+    const toGo = Math.max(0, MIN_AMOUNT - effectiveTotal);
+    const met = effectiveTotal >= MIN_AMOUNT;
+    const isSelected = selectedSuppliers.has(SUPPLIER_NAME);
+
+    // Supplier row
+    document.getElementById('sv-supplier-row').innerHTML = `
+      <div class="subview-supplier-left">
+        <div class="subview-checkbox">${checkboxSVG(isSelected)}</div>
+        <div class="subview-supplier-info">
+          <span class="subview-supplier-name">${SUPPLIER_NAME}</span>
+          <span class="subview-view-shop">View shop</span>
+        </div>
+      </div>
+      <div class="subview-supplier-right">
+        <span class="subview-supplier-total">£${total.toFixed(2)}</span>
+        <span class="subview-shipping">Shipping incl.</span>
+      </div>`;
+
+    // Progress bar
+    document.getElementById('sv-progress-wrap').innerHTML = `
+      <span class="subview-progress-label">${met
+        ? `£${MIN_AMOUNT} min met`
+        : `£${MIN_AMOUNT} min &bull; £${toGo.toFixed(2)} to go`}</span>
+      <div class="progress-track" style="height:8px;border-radius:999px;background:#d9d9d9;overflow:hidden;">
+        <div class="progress-fill" style="width:${pct}%;height:100%;background:${met ? '#12b76a' : 'var(--brand)'};border-radius:999px;"></div>
+      </div>`;
+
+    // Line items
+    document.getElementById('sv-items').innerHTML = items.map(({ product }) => {
+      const price = getItemPrice(product);
+      const hasSale = product.onSale;
+      const isSoldOut = protoState === 'sold-out' && SOLD_OUT_IDS.has(product.id);
+      return `
+        <div class="line-item${isSoldOut ? ' is-sold-out' : ''}">
+          <div class="line-item-left">
+            <div class="line-thumb" style="background:${product.imgColor}; position:relative;">
+              <svg width="28" height="28" viewBox="0 0 48 48" fill="none" opacity="0.3">
+                <rect x="8" y="14" width="32" height="22" rx="3" stroke="#667085" stroke-width="2"/>
+                <circle cx="18" cy="22" r="4" stroke="#667085" stroke-width="2"/>
+                <path d="M8 30l8-8 6 6 5-4 9 8" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              ${isSoldOut ? `<div class="thumb-sold-out-overlay" style="border-radius:6px;"><span>Sold out</span></div>` : ''}
+            </div>
+          </div>
+          <div class="line-item-body">
+            <div class="line-item-top">
+              <div class="line-item-text">
+                <span class="line-item-name">${product.name}</span>
+                <span class="line-item-unit">${product.unit}</span>
+              </div>
+              <div class="line-item-actions">
+                <button class="icon-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" stroke="#667085" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="icon-btn" onclick="svRemoveItem(${product.id})">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="#667085" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${hasSale
+                ? `<span class="line-price sale">£${price.toFixed(2)}</span><span class="line-price-original">£${product.price.toFixed(2)}</span>`
+                : `<span class="line-price">£${price.toFixed(2)}</span>`}
+            </div>
+            ${isSoldOut ? `<div class="line-item-sold-out-msg">Out of stock — please remove this item</div>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    // Keep shopping — show products NOT in cart
+    const cartIds = new Set(items.map(i => i.product.id));
+    const suggestions = PRODUCTS.filter(p => !cartIds.has(p.id)).slice(0, 6);
+    const heartSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" stroke="#667085" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+    const plusSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#101828" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const imgSVG = `<svg width="48" height="48" viewBox="0 0 48 48" fill="none" opacity="0.3"><rect x="8" y="14" width="32" height="22" rx="3" stroke="#667085" stroke-width="2"/><circle cx="18" cy="22" r="4" stroke="#667085" stroke-width="2"/><path d="M8 30l8-8 6 6 5-4 9 8" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const wishCounts = [23, 41, 17, 88, 56, 12];
+    document.getElementById('sv-keep-grid').innerHTML = suggestions.map((p, i) => `
+      <div class="ks-card">
+        <div class="ks-img">
+          <div class="ks-img-bg" style="background:${p.imgColor};">${imgSVG}</div>
+          <div class="ks-wishlist">
+            ${heartSVG}
+            <span style="font-size:11px;font-weight:500;color:#667085;">${wishCounts[i % wishCounts.length]}</span>
+          </div>
+          <div class="ks-add-btn">${plusSVG}</div>
+          <div class="ks-dots">
+            <div class="ks-dot active" style="width:6px;height:6px;"></div>
+            <div class="ks-dot" style="width:6px;height:6px;"></div>
+            <div class="ks-dot" style="width:4px;height:4px;"></div>
+            <div class="ks-dot" style="width:2px;height:2px;"></div>
+          </div>
+        </div>
+        <div class="ks-details">
+          <div class="ks-price-row">
+            ${p.onSale
+              ? `<span class="ks-price sale">£${p.salePrice.toFixed(2)}</span><span class="ks-price-orig">£${p.price.toFixed(2)}</span><span class="ks-sep">·</span><span class="ks-unit">${p.unit}</span>`
+              : `<span class="ks-price">£${p.price.toFixed(2)}</span><span class="ks-sep">·</span><span class="ks-unit">${p.unit}</span>`}
+          </div>
+          <span class="ks-name">${p.name}</span>
+        </div>
+      </div>`).join('');
+
+    // Proceed button state
+    const btn = document.getElementById('sv-proceed-btn');
+    btn.className = `btn-proceed ${met && isSelected ? 'enabled' : 'disabled'}`;
+  }
+
+  function svRemoveItem(id) {
+    delete cart[id];
+    try { localStorage.setItem('bab_cart', JSON.stringify(cart)); } catch(e) {}
+    render();
+    // If cart is now empty, close sub-view
+    if (getCartItems().length === 0) { closeSubView(); }
+    else { renderSubView(); }
+  }
+
+  function goBack() {
+    window.location.href = 'index.html';
+  }
+
+  // ── PROTOTYPE STATES ──────────────────────────────────────────────
+  const PROTO_STATES = [
+    { id: 'default',       name: 'Default',          desc: 'Normal cart state' },
+    { id: 'sold-out',      name: 'Sold out',          desc: 'First item shows as sold out' },
+    { id: 'checkout-error',name: 'Checkout error',    desc: 'Error banner on checkout' },
+    { id: 'empty',         name: 'Empty cart',        desc: 'Cart has no items' },
+    { id: 'min-not-met',   name: 'Min not met',       desc: 'Force minimum not met' },
+  ];
+
+  let protoState = localStorage.getItem('bab_proto_state') || 'default';
+
+  function renderStatesPanel() {
+    document.getElementById('states-list').innerHTML = PROTO_STATES.map(s => `
+      <div class="state-option" onclick="setProtoState('${s.id}')">
+        <div class="state-option-label">
+          <span class="state-option-name">${s.name}</span>
+          <span class="state-option-desc">${s.desc}</span>
+        </div>
+        <div class="state-radio ${protoState === s.id ? 'selected' : ''}"></div>
+      </div>
+    `).join('');
+  }
+
+  function openStatesPanel() {
+    renderStatesPanel();
+    document.getElementById('states-overlay').classList.add('open');
+  }
+
+  function closeStatesPanel() {
+    document.getElementById('states-overlay').classList.remove('open');
+  }
+
+  function onStatesOverlayClick(e) {
+    if (e.target === document.getElementById('states-overlay')) {
+      closeStatesPanel();
+    }
+  }
+
+  function setProtoState(id) {
+    protoState = id;
+    localStorage.setItem('bab_proto_state', id);
+    renderStatesPanel();
+    // Apply state effects
+    if (id === 'empty') {
+      cart = {};
+    } else if (id === 'default' || id === 'sold-out' || id === 'checkout-error' || id === 'min-not-met') {
+      // Restore sample cart if empty
+      if (Object.keys(cart).length === 0) {
+        cart = { 1: 2, 3: 1, 5: 1 };
+      }
+    }
+    // Hide any visible error banners
+    document.getElementById('checkout-error-banner').classList.remove('visible');
+    document.getElementById('sv-checkout-error-banner').classList.remove('visible');
+    // Update States tab label color across all tab bars
+    document.querySelectorAll('.states-tab-btn').forEach(el => {
+      el.querySelector('.tab-label').style.color = id !== 'default' ? '#101828' : '';
+    });
+    render();
+    // If subview is open, refresh it
+    const sv = document.getElementById('cart-subview');
+    if (sv.classList.contains('open')) renderSubView();
+    setTimeout(closeStatesPanel, 120);
+  }
+
+  function onCheckoutClick() {
+    const btn = document.getElementById('btn-checkout');
+    if (!btn.classList.contains('enabled')) return;
+    if (protoState === 'checkout-error') {
+      document.getElementById('checkout-error-banner').classList.add('visible');
+    }
+  }
+
+  function onSvCheckoutClick() {
+    const btn = document.getElementById('sv-proceed-btn');
+    if (!btn.classList.contains('enabled')) return;
+    if (protoState === 'checkout-error') {
+      document.getElementById('sv-checkout-error-banner').classList.add('visible');
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
